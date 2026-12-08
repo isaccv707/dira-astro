@@ -30,7 +30,11 @@ type ServiceMeta = QuoterService | "no-price-sheet" | null;
  * asks first instead of silently dropping them.
  */
 const QuoterSelectStudies = () => {
-  const [branchId] = useState<string | null>(() => getStoredBranchId());
+  // undefined = not read yet. localStorage only exists in the browser, so the
+  // server and the first client render must both start "not read yet";
+  // reading it in the initializer rendered "pick a branch" on the server and
+  // "loading" on the client (hydration mismatch). Read after mount instead.
+  const [branchId, setBranchId] = useState<string | null | undefined>(undefined);
   const [services, setServices] = useState<Service[] | null>(null);
   const [activeSlug, setActiveSlug] = useState<string | null>(null);
   const [pendingSlug, setPendingSlug] = useState<string | null>(null);
@@ -38,6 +42,10 @@ const QuoterSelectStudies = () => {
 
   const selectedStudies = useStore(selectedStudiesStore);
   const quoteService = useStore(selectedServiceStore);
+
+  useEffect(() => {
+    setBranchId(getStoredBranchId());
+  }, []);
 
   useEffect(() => {
     if (!branchId) return;
@@ -97,7 +105,7 @@ const QuoterSelectStudies = () => {
     setPendingSlug(null);
   };
 
-  if (!branchId) {
+  if (branchId === null) {
     return (
       <div className="flex flex-col items-center px-6 py-14 text-center">
         <MapPin aria-hidden="true" className="h-8 w-8 text-brand-ink" strokeWidth={1.5} />
@@ -118,7 +126,7 @@ const QuoterSelectStudies = () => {
     );
   }
 
-  if (services === null) {
+  if (branchId === undefined || services === null) {
     return <p className="py-10 text-center text-sm text-ink-muted">Cargando servicios…</p>;
   }
 
