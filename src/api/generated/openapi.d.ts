@@ -977,7 +977,7 @@ export interface paths {
         };
         /**
          * Listar sucursales
-         * @description Devuelve las sucursales. Sin `isVisible` devuelve todas (panel admin); la página web debe enviar `isVisible=true`.
+         * @description Devuelve las sucursales. Con sesión (panel admin) sin `isVisible` devuelve todas; sin sesión solo las visibles y sus hojas de precios públicas.
          */
         get: operations["BranchesController_findAll"];
         put?: never;
@@ -3336,12 +3336,14 @@ export interface components {
             name: string;
             lastName: string;
             phoneNumber: string;
+            /** Format: email */
             email: string;
             studies: components["schemas"]["SelectedStudyDto"][];
             /** Format: uuid */
             branchId: string;
             /** Format: uuid */
             priceSheetId: string;
+            website?: string;
         };
         QuerySortDto: {
             field: string;
@@ -3451,7 +3453,7 @@ export interface components {
         UpdateStudyProviderDto: Record<string, never>;
         CreateBannerDto: {
             /** @enum {string} */
-            placement: "HOME" | "PROMO";
+            placement?: "HOME" | "PROMO";
             /** Format: uri */
             imageUrl: string;
             mobileImageUrl: string;
@@ -3597,6 +3599,7 @@ export interface components {
             comment?: string;
             /** Format: uri */
             avatarUrl?: string;
+            website?: string;
         };
         UpdateReviewDto: {
             isApproved?: boolean;
@@ -4053,7 +4056,10 @@ export interface components {
             eligiblePatients?: components["schemas"]["EligiblePatientsDto"];
             referenceValues?: components["schemas"]["CreateReferenceValueDto"][];
             techniqueId?: number | null;
+            /** @deprecated */
             studyPrices?: components["schemas"]["StudyPriceDto"][];
+            priceChanges?: components["schemas"]["StudyPriceDto"][];
+            removedPriceSheetIds?: string[];
             panelItems?: components["schemas"]["StudyFormPanelItemDto"][];
             /** Format: uuid */
             studyId: string;
@@ -4469,6 +4475,13 @@ export interface operations {
             };
             /** @description La hoja de precios no pertenece a la sucursal indicada, no está activa o no es pública. */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Demasiadas solicitudes. */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7018,6 +7031,13 @@ export interface operations {
         responses: {
             /** @description Reseña creada exitosamente. */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Demasiadas solicitudes. */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

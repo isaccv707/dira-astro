@@ -32,21 +32,27 @@ const ModalReviewFrom = ({
       fullName: "",
       comment: "",
       rating: 1,
+      website: "",
     },
     resolver: yupResolver(ReviewSchema),
   });
 
-  const { handleSubmit, reset } = methods;
+  const { handleSubmit, reset, register } = methods;
 
-  const onSubmit = async ({ fullName, comment, rating }: ReviewFormValues) => {
+  const onSubmit = async ({ fullName, comment, rating, website }: ReviewFormValues) => {
+    const branchId = getStoredBranchId();
+    if (!branchId) {
+      toast.error("Elige una sucursal antes de dejar tu reseña.");
+      return;
+    }
     setIsSubmitting(true);
     try {
-      const branchId = getStoredBranchId() ?? "";
       const payload = {
         fullName,
         comment,
         rating,
         branchId,
+        ...(website ? { website } : {}),
       };
       await createReview(payload);
       toast.success("Reseña enviada con éxito");
@@ -55,7 +61,7 @@ const ModalReviewFrom = ({
     } catch (error) {
       setIsSubmitting(false);
       console.error("Error al enviar la reseña:", error);
-      toast.error("Error al enviar la reseña");
+      toast.error(error instanceof Error ? error.message : "Error al enviar la reseña");
     }
   };
 
@@ -83,6 +89,11 @@ const ModalReviewFrom = ({
           name="rating"
           placeholder="Ingrese calificación"
         />
+        {/* Honeypot: off-screen and out of the tab order; people never fill it. */}
+        <div aria-hidden="true" className="absolute -left-full h-px w-px overflow-hidden">
+          <label htmlFor="review-website">No llenar este campo</label>
+          <input id="review-website" type="text" tabIndex={-1} autoComplete="off" {...register("website")} />
+        </div>
         <div className="mt-3">
           <Button
             type="submit"

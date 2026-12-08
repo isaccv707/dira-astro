@@ -1,4 +1,5 @@
 ---
+import { safeHref } from "../../../utils/safeUrl";
 import { Icon } from "astro-icon/components";
 import { buildSocialNetworks } from "../../../constants/socialNetworks";
 import { getToKnowRoutes, routes, type Routes } from "../../../routes/routes";
@@ -13,7 +14,7 @@ import BrandStripe from "../../../components/astro/ui/BrandStripe.astro";
 
 const servicesRoutes = await getServicesNavRoutes();
 const branch = await getActiveBranchDetails();
-const resultsUrl = branch?.urlResults || "/branches";
+const resultsUrl = safeHref(branch?.urlResults, "/branches") ?? "/branches";
 const resultsIsExternal = resultsUrl.startsWith("http");
 const contact = branch
   ? { phone: branch.phone, email: branch.email, name: branch.name }

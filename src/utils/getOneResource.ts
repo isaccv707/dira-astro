@@ -30,7 +30,8 @@ export async function getOneResource<T>(
     if (cached !== undefined) return cached as T | null;
 
     const base = API_URL.endsWith("/") ? API_URL : `${API_URL}/`;
-    const url = new URL(`${endpoint}/${param}`, base);
+    // encodeURIComponent: a slug like ".." or "a?b" must stay one path segment.
+    const url = new URL(`${endpoint}/${encodeURIComponent(param)}`, base);
     for (const [key, value] of Object.entries(params)) {
         if (value !== undefined && value !== null && value !== "") {
             url.searchParams.set(key, String(value));
