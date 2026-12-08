@@ -25,4 +25,6 @@ export interface ReviewPayload {
     rating: number;
     comment: string;
     branchId: string;
+    /** Honeypot: only bots send it; the backend rejects it. */
+    website?: string;
 }

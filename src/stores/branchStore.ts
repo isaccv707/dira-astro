@@ -26,7 +26,8 @@ export const branchStore = atom<SelectedBranch | null>(getInitialBranch());
 export const setSelectedBranch = (branch: SelectedBranch) => {
   localStorage.setItem(BRANCH_ID_KEY, branch.id);
   localStorage.setItem(BRANCH_NAME_KEY, branch.name);
-  document.cookie = `${BRANCH_ID_KEY}=${branch.id};path=/;max-age=31536000;SameSite=Lax`;
+  const secure = window.location.protocol === "https:" ? ";Secure" : "";
+  document.cookie = `${BRANCH_ID_KEY}=${encodeURIComponent(branch.id)};path=/;max-age=31536000;SameSite=Lax${secure}`;
   branchStore.set(branch);
 };
 
