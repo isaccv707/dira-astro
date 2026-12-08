@@ -24,7 +24,7 @@
     "@emotion/react": "^11.14.0",
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/ibm-plex-sans": "^5.3.1",
-    "@hookform/resolvers": "^5.9.2",
+    "@hookform/resolvers": "^7.0.12",
     "@iconify-json/logos": "^1.2.21",
     "@iconify-json/lucide": "^1.2.165",
     "@iconify-json/tabler": "^1.2.49",
