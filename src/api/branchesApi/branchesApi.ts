@@ -26,7 +26,7 @@ export const getAllBranches = async (): Promise<Branch[]> => {
 };
 
 export const getOneBranch = async (id: string): Promise<Branch | null> => {
-  return apiGet<Branch>(`/branches/${id}`);
+  return apiGet<Branch>(`/branches/${encodeURIComponent(id)}`);
 };
 
 const activeBranchCache = createTtlCache<Branch | null>();

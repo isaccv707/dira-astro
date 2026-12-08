@@ -3,6 +3,7 @@ import { fetchActiveBanners } from "../../../api/bannersApi/bannerApi";
 import ImgCarouselHome from "../../../components/react/ui/ImgCarouselHome";
 import Carousel from "../../../components/react/carousel/Carousel";
 import { bannerAlt } from "../../../interfaces/banner.interface";
+import { safeHref } from "../../../utils/safeUrl";
 
 let banners: Awaited<ReturnType<typeof fetchActiveBanners>> = [];
 try {
@@ -27,11 +28,12 @@ const hasBanners = Array.isArray(banners) && banners.length > 0;
           />
         );
         // A banner with a link set in the admin opens it (study, quoter, promo).
-        return banner.linkUrl ? (
+        const href = safeHref(banner.linkUrl);
+        return href ? (
           <a
-            href={banner.linkUrl}
-            target={banner.linkUrl.startsWith("http") ? "_blank" : undefined}
-            rel={banner.linkUrl.startsWith("http") ? "noopener noreferrer" : undefined}
+            href={href}
+            target={href.startsWith("http") ? "_blank" : undefined}
+            rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
             class="block rounded-clinical-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-primary"
           >
             {image}

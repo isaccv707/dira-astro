@@ -12,6 +12,7 @@ import Price from "../../../components/react/ui/Price";
 import { fetchActiveBanners } from "../../../api/bannersApi/bannerApi";
 import { getActiveBranchContact } from "../../../api/branchesApi/branchesApi";
 import { bannerAlt, type Banner } from "../../../interfaces/banner.interface";
+import { safeHref } from "../../../utils/safeUrl";
 import { getCloudinaryUrl } from "../../../utils/cloudinary";
 import { formatMXN } from "../../../utils/currency";
 import { branchWhatsappUrl } from "../../../constants/urlWhatsapp";
@@ -49,7 +50,8 @@ const validUntil = (endAt?: string | null) =>
         {promos.map((promo, index) => {
           const title = promo.title?.trim() || `Promoción ${index + 1}`;
           const until = validUntil(promo.endAt);
-          const isExternal = promo.linkUrl?.startsWith("http") ?? false;
+          const promoHref = safeHref(promo.linkUrl);
+          const isExternal = promoHref?.startsWith("http") ?? false;
           const whatsappHref =
             branchWhatsappUrl(contact?.phone, promoWhatsappMessage(title, contact?.name)) || null;
           return (
@@ -92,9 +94,9 @@ const validUntil = (endAt?: string | null) =>
                       <span class="sr-only"> (WhatsApp, se abre en otra pestaña)</span>
                     </a>
                   )}
-                  {promo.linkUrl && (
+                  {promoHref && (
                     <a
-                      href={promo.linkUrl}
+                      href={promoHref}
                       target={isExternal ? "_blank" : undefined}
                       rel={isExternal ? "noopener noreferrer" : undefined}
                       class={Buttonstyles({ variant: "outline", size: "md" })}

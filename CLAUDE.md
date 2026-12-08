@@ -24,7 +24,7 @@ pnpm check      # astro check: typecheck of .astro/.ts/.tsx
 pnpm api:types  # regenerates src/api/generated/openapi.d.ts from ../backend-dyra/openapi.json
 ```
 
-No tests or formatter. CI (`.github/workflows/ci.yml`): lint + check + build.
+No tests or formatter. CI (`.github/workflows/ci.yml`): dependency audit (non-blocking until the Astro upgrade) + lint + check + build.
 
 ## Structure
 
@@ -110,6 +110,14 @@ Tokens live in `src/styles/global.css` (`@theme`); class recipes in `src/styles/
 - No generic AI-looking UI: no gradient text, neon/purple gradients, glassmorphism, decorative blobs, generic metric heroes, identical icon-card grids or scattered animations.
 - Mobile-first (360 px), WCAG AA contrast, visible focus, `motion-safe:` for animations.
 
+## Security (mandatory)
+
+Load the `security-guardian` skill (`.claude/skills/security-guardian/SKILL.md`) before touching the middleware, cookies, URL building toward the backend, server caches, `set:html`/inline scripts, backend-provided hrefs, public forms, third-party scripts, `PUBLIC_*` vars or dependencies. Key rules (findings/backlog in `../SECURITY.md`):
+- Request input is hostile: `dyra_branch_id` must be a UUID (middleware falls back otherwise); `encodeURIComponent` every path segment sent to the backend; server caches stay bounded (`createTtlCache` is an LRU).
+- Backend hrefs go through `safeHref()` (`src/utils/safeUrl.ts`); `set:html` only with constants/escaped JSON-LD.
+- The middleware sets the security headers (frame-ancestors, nosniff, Referrer-Policy, Permissions-Policy, HSTS). No new inline/external scripts without review (script CSP pending).
+- Public forms: honeypot `website`, 429 message, limits mirroring the backend DTO.
+
 ## Environment variables (see `.env.example`)
 
 | Variable | Use |
@@ -142,3 +150,4 @@ All are `PUBLIC_*`: they end up in the client bundle. Never put secrets here.
 1. `pnpm lint`, `pnpm check` and `pnpm build` green.
 2. Reviewed in `pnpm dev` against the local backend, on mobile and desktop, and with a branch switch if applicable.
 3. Styles conform to the design system and the `ui-ux-designer` skill.
+4. Security-sensitive change: checked against the `security-guardian` skill and `/security-review` run.

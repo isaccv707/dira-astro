@@ -48,7 +48,12 @@ export const createReview = async (
     body: JSON.stringify(newReview),
   });
   if (!response.ok) {
-    throw new Error(`Error al crear la review: ${response.statusText}`);
+    if (response.status === 429) {
+      throw new Error("Enviaste varias reseñas en poco tiempo. Intenta de nuevo en unos minutos.");
+    }
+    const body = (await response.json().catch(() => null)) as { message?: string | string[] } | null;
+    const message = Array.isArray(body?.message) ? body.message[0] : body?.message;
+    throw new Error(message || "No pudimos enviar tu reseña.");
   }
   return response.json();
 };
